@@ -98,6 +98,22 @@ namespace CloudAwesome.MarkdownMaker.Tests
         }
 
         [Test]
+        [TestCase("A")]
+        [TestCase("A", "B", "C")]
+        public void Table_With_Mismatched_Row_Width_Throws_Validation_Error(params string[] cells)
+        {
+            var table = new MdTable()
+                .AddColumns("First column", "Second column")
+                .AddRowCells("A", "B")
+                .AddRowCells(cells);
+
+            Func<string> sut = () => table.Markdown;
+
+            sut.Should().Throw<MdInputValidationException>()
+                .WithMessage($"*Rows[1]*expected 2, found {cells.Length}*");
+        }
+
+        [Test]
         public void Column_headers_Can_Accept_Various_Typographies()
         {
             var expectedResult = 
